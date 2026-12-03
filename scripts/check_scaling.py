@@ -40,6 +40,9 @@ class ScalingTests(unittest.TestCase):
         self.assertLess(report["train_rmse"], 1e-5)
         holdout = report["held_out"]
         self.assertAlmostEqual(holdout["actual_loss"], holdout["predicted_loss"], places=4)
+        sparse = [row for row in rows if (row["width"], row["tokens"]) not in
+                  ((384, 2**24), (640, 2**26), (896, 2**28))]
+        self.assertIsNone(analyze(sparse, "B200", 172800, 512 * 64 * 4)["held_out"])
         final = FinalSubmissionRequest.model_validate(final_config(report))
         self.assertEqual(final.training_config.max_runtime_seconds, 172800)
         self.assertGreater(final.training_config.total_optimizer_steps, 0)

@@ -106,17 +106,23 @@ def analyze(rows, platform, seconds, quantum):
     lr = choose_lr(rows)
     points = cells(rows, lr)
     law = fit_loss(points)
-    # Remove the whole cell across learning rates before selecting or fitting on the holdout fold.
-    n, d, _ = points[-1]
-    def is_corner(row):
-        return nonembedding((row["width"], row["layers"])) == n and row["tokens"] == d
-    train_fold = [row for row in rows if not is_corner(row)]
-    fold_lr = choose_lr(train_fold)
-    held_losses = [row["loss"] for row in rows if is_corner(row) and row["lr"] == fold_lr]
-    if not held_losses:
-        raise ValueError("holdout cell needs a run at the learning rate selected on training cells")
-    cv = fit_loss(cells(train_fold, fold_lr))
-    holdout = dict(parameters=n, tokens=d, lr=fold_lr, actual_loss=median(held_losses), predicted_loss=loss_at(cv, n, d))
+    # Prefer the largest corner. In sparse exports reserve a different identifiable cell.
+    holdout = None
+    for n, d, _ in reversed(points):
+        train_fold, held = [], []
+        for row in rows:
+            cell = (nonembedding((row["width"], row["layers"])), row["tokens"])
+            (held if cell == (n, d) else train_fold).append(row)
+        try:
+            fold_lr = choose_lr(train_fold)
+            fold_points = cells(train_fold, fold_lr)
+            cv = fit_loss(fold_points)
+        except ValueError:  # Removing this cell leaves too few sizes, budgets or matched rates.
+            continue
+        losses = [row["loss"] for row in held if row["lr"] == fold_lr]
+        if losses:
+            holdout = dict(parameters=n, tokens=d, lr=fold_lr, actual_loss=median(losses), predicted_loss=loss_at(cv, n, d))
+            break
     timing = calibrate_time(rows)
     candidates = list(timing)
     if platform == "B200":

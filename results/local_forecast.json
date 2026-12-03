@@ -1,0 +1,49 @@
+{
+  "platform": "local CPU",
+  "seconds": 1.0,
+  "selected_lr": 0.003,
+  "cells": 9,
+  "fit": {
+    "floor": 4.0980796714262256e-16,
+    "a": 0.6858742699736665,
+    "b": 8.766204566075052,
+    "alpha": 0.4257984788419067,
+    "beta": 0.09962725222475692,
+    "n0": 46445.729583324544,
+    "d0": 2683.63918766991
+  },
+  "train_rmse": 0.3014510903598876,
+  "held_out": {
+    "parameters": 147456,
+    "tokens": 6144,
+    "lr": 0.003,
+    "actual_loss": 8.12646222114563,
+    "predicted_loss": 8.780397973844577
+  },
+  "candidates": [
+    {
+      "width": 64,
+      "layers": 3,
+      "parameters": 147456,
+      "tokens": 11392,
+      "predicted_loss": 8.009670891455594,
+      "tokens_per_second": 11754.73249040557
+    },
+    {
+      "width": 48,
+      "layers": 2,
+      "parameters": 55296,
+      "tokens": 14592,
+      "predicted_loss": 8.042150584539048,
+      "tokens_per_second": 14962.10291484313
+    },
+    {
+      "width": 32,
+      "layers": 1,
+      "parameters": 12288,
+      "tokens": 20480,
+      "predicted_loss": 8.36762574085852,
+      "tokens_per_second": 21150.728099964388
+    }
+  ]
+}
